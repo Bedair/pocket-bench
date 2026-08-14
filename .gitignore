@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (if the web app goes that way)
+node_modules/
+dist/
+
+# Fusion / CAD working files
+*.f3d.bak
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+firmware/build/
+linux/*.egg-info/

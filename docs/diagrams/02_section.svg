@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Helvetica, Arial, sans-serif">
+<rect width="1600" height="900" fill="#f6f7f9"/>
+<text x="60" y="58" font-size="34" font-weight="700" fill="#1f242b">Pocket Bench — Enclosure Section</text>
+<text x="60" y="90" font-size="19" fill="#5b6472">Cut through the long axis, drawn to scale. Every height is a derived Fusion parameter, not a hardcoded value.</text>
+<rect x="175.0" y="507.2" width="897.4" height="142.8" fill="#e2e6eb" stroke="#1f242b" stroke-width="2"/>
+<rect x="197.0" y="507.2" width="853.4" height="120.8" fill="#f6f7f9" stroke="none"/>
+<rect x="175.0" y="334.3" width="897.4" height="172.9" fill="#f2d6c4" stroke="#1f242b" stroke-width="2"/>
+<rect x="197.0" y="350.8" width="853.4" height="156.4" fill="#f6f7f9" stroke="none"/>
+<text x="208.0" y="324.3" font-size="15" fill="#b5713f">LID</text>
+<text x="208.0" y="672.0" font-size="15" fill="#5b6472">BASE</text>
+<line x1="109.0" y1="507.2" x2="1138.4" y2="507.2" stroke="#e2682a" stroke-width="2.5" stroke-dasharray="11 6"/>
+<rect x="367.2" y="595.0" width="66.0" height="33.0" fill="#cfd5dc" stroke="#8a94a3" stroke-width="1.2"/>
+<rect x="939.9" y="595.0" width="66.0" height="33.0" fill="#cfd5dc" stroke="#8a94a3" stroke-width="1.2"/>
+<rect x="246.5" y="577.4" width="754.4" height="17.6" fill="#0a5c4e" stroke="#063d34" stroke-width="1.2"/>
+<rect x="439.3" y="483.9" width="279.4" height="93.5" fill="#3a3f47" stroke="#1f242b" stroke-width="1"/>
+<rect x="735.5" y="483.9" width="223.5" height="93.5" fill="#3a3f47" stroke="#1f242b" stroke-width="1"/>
+<text x="615.0" y="535.6" font-size="13" text-anchor="middle" fill="#ffffff">stacking headers</text>
+<rect x="246.5" y="466.3" width="754.4" height="17.6" fill="#124a6c" stroke="#0b3149" stroke-width="1.2"/>
+<rect x="903.0" y="372.8" width="97.9" height="93.5" fill="#3a3f47" stroke="#1f242b" stroke-width="1.2"/>
+<rect x="1046.0" y="378.3" width="30.8" height="82.5" fill="#f6f7f9" stroke="#e2682a" stroke-width="2"/>
+<rect x="236.8" y="541.5" width="82.5" height="35.9" fill="#b0b4ba" stroke="#7d838b" stroke-width="1"/>
+<rect x="170.6" y="518.2" width="30.8" height="82.5" fill="#f6f7f9" stroke="#e2682a" stroke-width="2"/>
+<line x1="161.8" y1="559.5" x2="60" y2="559.5" stroke="#e2682a" stroke-width="1.2"/>
+<text x="60" y="549.5" font-size="15" font-weight="700" fill="#e2682a">USB-C aperture</text>
+<text x="60" y="585.5" font-size="13" fill="#e2682a">13.0 × 7.5 mm</text>
+<text x="60" y="603.5" font-size="13" fill="#e2682a">sized for the plug</text>
+<line x1="1078.4" y1="628.0" x2="1162.4" y2="628.0" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="633.0" font-size="15" fill="#3c444f">2.00   floor</text>
+<line x1="1078.4" y1="595.0" x2="1162.4" y2="595.0" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="600.0" font-size="15" fill="#3c444f">5.00   UNO Q underside</text>
+<line x1="1078.4" y1="577.4" x2="1162.4" y2="577.4" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="582.4" font-size="15" fill="#3c444f">6.60   UNO Q top</text>
+<line x1="1078.4" y1="483.9" x2="1162.4" y2="483.9" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="488.9" font-size="15" fill="#3c444f">15.10   shield underside</text>
+<line x1="1078.4" y1="466.3" x2="1162.4" y2="466.3" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="471.3" font-size="15" fill="#3c444f">16.70   shield top</text>
+<line x1="1078.4" y1="372.8" x2="1162.4" y2="372.8" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="377.8" font-size="15" fill="#3c444f">25.20   connector top</text>
+<line x1="1078.4" y1="334.3" x2="1162.4" y2="334.3" stroke="#c4cad2" stroke-width="1"/>
+<text x="1170.4" y="339.3" font-size="15" fill="#3c444f">28.70   outside height</text>
+<line x1="1078.4" y1="507.2" x2="1162.4" y2="507.2" stroke="#e2682a" stroke-width="1.2"/>
+<text x="1170.4" y="512.2" font-size="15" font-weight="700" fill="#e2682a">12.98   PARTING LINE</text>
+<text x="1170.4" y="532.2" font-size="13" fill="#e2682a">clear air — no part crosses it</text>
+<text x="1170.4" y="434.8" font-size="15" font-weight="700" fill="#e2682a">17.20–24.70</text>
+<text x="1170.4" y="452.8" font-size="13" fill="#e2682a">I²C / UART / CAN FD apertures</text>
+<line x1="60" y1="790" x2="1540" y2="790" stroke="#d5dae1" stroke-width="1.6"/>
+<text x="60" y="826" font-size="17" fill="#3c444f"><tspan font-weight="700">81.6 × 66.3 × 28.7 mm.</tspan>  Two moulded shells, 1.5° draft off the parting line, tongue-and-groove seal, four M2 corner fasteners.</text>
+<text x="60" y="852" font-size="17" fill="#3c444f">No display, no bezel, no machined parts. Apertures are derived from connector positions, so they cannot drift out of alignment.</text>
+</svg>
