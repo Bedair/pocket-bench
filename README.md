@@ -19,12 +19,19 @@ Project page: <https://www.hackster.io/MohamedAliBedair/pocket-bench-the-missing
 
 ## Status
 
-**Phase 0 — feasibility validation.** Board in hand; currently proving
-that the Arduino-on-Zephyr stack exposes hardware I²C peripheral (slave)
-mode on the STM32U585, on flying leads, before any PCB is committed.
-Findings land in [`docs/findings/`](docs/findings/).
+**Phase 0 passed (2026-08-15).** I²C peripheral (slave) mode on the
+STM32U585 is confirmed working via the Arduino `Wire` API, and Linux↔MCU
+IPC (config blob → MCU behavior change, no reflash) is confirmed too —
+the two questions that decided whether this product could exist at all.
+Findings in [`docs/findings/`](docs/findings/).
 
-Full phased plan: [`docs/build-plan.md`](docs/build-plan.md)
+Currently building the webserver core (Phase 3.1–3.3) — no shield
+hardware exists yet, and that slice of work doesn't need it. Breadboard
+bring-up through real translation hardware (Phase 1) and the shield PCB
+(Phase 2) come next.
+
+Full phased plan, including the current execution order:
+[`docs/build-plan.md`](docs/build-plan.md)
 
 ## Layout
 

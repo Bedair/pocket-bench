@@ -10,33 +10,73 @@ UI for a device that might not be able to exist.
 
 ---
 
-## Phase 0 — Feasibility Gate  (Week 1–2)  ⛔ EVERYTHING WAITS ON THIS
+## Execution order (updated 2026-08-15)
 
-The one question that decides the product: does the Arduino-on-Zephyr
+Phase 0's exit criteria are met (0.2 and 0.5 both PASSED — see below),
+so the original phase *numbers* below are kept as-is (findings files
+already reference them, e.g. `docs/findings/phase0-0.2.md`), but the
+**order they're worked in** now diverges from the numbering, because
+the shield doesn't exist yet and there's no reason to wait on it for
+work that doesn't need it:
+
+1. **Phase 3, tasks 3.1–3.3 only** (webserver core: stack choice,
+   AP-mode Wi-Fi/mDNS, UI shell) — next up. Zero hardware dependency
+   beyond the UNO Q itself, built against a **draft, explicitly
+   provisional** config schema.
+2. **Phase 1** (breadboard prototype) — first real hardware step:
+   small breakout-board spend (PCA9306, SN74AXC2T45, TCAN1044), *not*
+   the shield. This is where 1.4 finalizes the real IPC schema against
+   observed protocol behavior — the draft schema from step 1 gets
+   reconciled here, not treated as final before this point.
+3. **Phase 2** (shield PCBA) — real money, Fusion Electronics design,
+   ordering boards.
+4. **Phase 3, remainder** (3.4 backend↔IPC plumbing against the real
+   schema, 3.5 live traffic view, 3.6 status LEDs — LEDs are
+   physically on the shield, so this task hard-depends on Phase 2) +
+   **Phase 4** (enclosure, needs the real assembled stack height).
+5. **Phase 5** (submission).
+
+Phase 0's remaining, non-gating tasks (0.3 I²C controller mode, 0.4
+UART, 0.6 CAN FD loopback) need no purchases and don't block anything
+above — do them opportunistically, in parallel, whenever convenient.
+
+Everything below keeps its original phase number and content for
+reference; the note above is the actual plan of record for what to do
+next.
+
+---
+
+## Phase 0 — Feasibility Gate — **DONE (2026-08-15)**
+
+The one question that decided the product: does the Arduino-on-Zephyr
 stack expose hardware peripheral (slave) mode on the STM32U585?
 
 On flying leads, no PCB, no shield:
 
-- [ ] 0.1  Bring up the board, run App Lab examples, confirm the
-           Linux ↔ MCU toolchain works at all
-- [ ] 0.2  **I²C peripheral mode** — register the U585 as a slave at a
+- [x] 0.1  Bring up the board, run App Lab examples, confirm the
+           Linux ↔ MCU toolchain works at all — PASS,
+           `docs/findings/phase0-0.1.md`
+- [x] 0.2  **I²C peripheral mode** — register the U585 as a slave at a
            fixed address, respond to reads from a second board (any
-           Arduino/Pi as master). THE gate.
+           Arduino/Pi as master). THE gate. — **PASS**,
+           `docs/findings/phase0-0.2.md`
 - [ ] 0.3  I²C controller mode — scan, read/write (expected easy; do it
-           anyway to learn the API surface)
-- [ ] 0.4  UART echo + pattern-match responder in firmware
-- [ ] 0.5  Linux ↔ STM32 IPC — send a config blob from a Linux script,
+           anyway to learn the API surface) — not started, non-gating
+- [ ] 0.4  UART echo + pattern-match responder in firmware — not
+           started, non-gating
+- [x] 0.5  Linux ↔ STM32 IPC — send a config blob from a Linux script,
            have the MCU change behavior without reflash. This is the
-           architecture's spine; prove it early.
+           architecture's spine; prove it early. — **PASS**,
+           `docs/findings/phase0-0.5.md`
 - [ ] 0.6  CAN FD register-level bring-up WITHOUT transceiver — loopback
            mode only (FDCAN has internal loopback; no hardware needed)
+           — not started, non-gating
 
-**Exit criteria:** 0.2 and 0.5 work, even crudely.
-**If 0.2 fails at the Arduino API level:** drop to Zephyr driver APIs.
-**If it fails at the Zephyr level:** the product pivots (CAN-first tool,
-or bit-banged-I²C-slave with reduced speed) — decide then, not now.
+**Exit criteria:** 0.2 and 0.5 work, even crudely. **Met.**
 **Deliverable:** a one-page findings note (also becomes Hackster update
-content — "validated on wires" is a great progress post).
+content — "validated on wires" is a great progress post). Done for
+0.1/0.2/0.5; 0.3/0.4/0.6 still get their own notes whenever they're
+tackled.
 
 ---
 
@@ -52,7 +92,8 @@ The full product on wires and breakout boards. Ugly is fine.
 - [ ] 1.3  UART through a level translator
 - [ ] 1.4  IPC protocol v1 defined and written down: JSON config schema
            for register maps / UART rules / CAN rules — this schema is
-           the contract the web app builds against in Phase 3
+           the contract the web app builds against in Phase 3 (and
+           reconciles whatever draft schema Phase 3.1–3.3 used first)
 - [ ] 1.5  MCU firmware skeleton: mode switching (idle / I²C-slave /
            I²C-master / UART / CAN) driven entirely by IPC messages
 - [ ] 1.6  End-to-end demo: edit a JSON file on Linux → target board
@@ -103,6 +144,8 @@ Your two phases, merged deliberately: on the UNO Q there is no useful
 distinction — the "webserver" is just the Linux app serving the UI. Split
 them and you'd build an API twice.
 
+**Now (no hardware dependency — see "Execution order" above):**
+
 - [ ] 3.1  Stack choice: lightweight Python (FastAPI + static files) or
            Node — pick whatever's already comfortable; served on the
            Dragonwing, rendered in any browser
@@ -110,14 +153,23 @@ them and you'd build an API twice.
            (pocketbench.local); STA join as a settings page
 - [ ] 3.3  Pages: protocol select → per-protocol config (register-map
            editor, UART rules, CAN rules) → live log view → profile
-           save/load as JSON download/upload
+           save/load as JSON download/upload — build against a **draft**
+           config schema, explicitly labeled provisional until 1.4 lands
+
+**Later (blocked on Phase 1's real schema / Phase 2's shield):**
+
 - [ ] 3.4  Backend bridges browser ⇄ IPC (the Phase 1.4 schema — no new
-           invention here, just plumbing)
+           invention here, just plumbing; reconcile against whatever
+           draft 3.3 used)
 - [ ] 3.5  Live traffic view (poll or websocket) + CSV/JSON log export
-- [ ] 3.6  Four status LEDs driven from real state
+- [ ] 3.6  Four status LEDs driven from real state — **hard-depends on
+           Phase 2**, the LEDs are physically on the shield
 
 **Exit criteria:** the Phase 1.6 demo, but from a phone browser, no
-laptop, no files edited by hand.
+laptop, no files edited by hand. (This full exit criteria needs 3.4/3.6,
+i.e. needs Phase 1 and 2 done — 3.1–3.3 alone get a working, navigable
+UI shell against mock/local data, which is real filmable progress on
+its own but isn't the full phase exit.)
 
 ---
 
@@ -158,21 +210,30 @@ snaps, everything reachable.
 ## The dependency picture
 
 ```
-P0 (gate) ──> P1 ──> P2 (PCB $) ──┐
-                └──> P3 (web, runs during PCB wait) ──> P4 ──> P5
+P0 (gate, DONE) ──> P3.1-3.3 (webserver core, no HW) ──> P1 (breadboard, $) ──> P2 (shield PCB, $$) ──┐
+                                                                                                        ├──> P3.4-3.6 ──> P4 ──> P5
+                                                                                                        └──> P4 (enclosure)
 ```
 
-Two deliberate overlaps make the schedule work:
-- Phase 3 starts while Phase 2's boards are in transit (dead time)
+Two deliberate overlaps still make the schedule work:
+- Phase 3's webserver-core slice (3.1–3.3) now runs *before* Phase 1/2
+  instead of during the PCB wait, since it has no hardware dependency
+  at all — no reason to leave that idle time unused
 - Phase 2 schematic work can start during Phase 1's tail once the part
   choices are proven on breadboard
 
 ## Standing rules
 
-1. Nothing is ordered before Phase 0 passes.
+1. Nothing is ordered before Phase 0 passes. (Phase 0 passed
+   2026-08-15 — 0.3/0.4/0.6 remain optional and non-gating.)
 2. Every phase ends with something filmable — each one is a Hackster
    progress update, and judges reward visible momentum on WIP projects.
 3. Scope changes get tested against one question: does v1 need it to
    prove "be the missing device"? If no, it goes to the v2 list, not
    the schedule.
-```
+4. Work that has no hardware dependency can be pulled forward ahead of
+   its original phase number — the phase numbers describe risk/spend
+   order, not a strict calendar. Anything schema- or hardware-shaped
+   built early (e.g. Phase 3's draft config schema) must be clearly
+   labeled provisional until the phase that actually defines it
+   (Phase 1.4) is done.
