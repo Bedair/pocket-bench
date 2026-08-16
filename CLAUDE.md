@@ -51,8 +51,14 @@ Board facts (measured from Arduino's Gerber release, ABX00162):
 
 ## Frozen design decisions (2026-08)
 
-1. Target connectors: 3.5 mm pluggable terminal blocks, 4-pos, ×3. NOT
-   pin headers (older docs/scripts may still say headers — they are wrong).
+1. Target connectors: Molex 22122041 right-angle male 1×4 headers,
+   2.54 mm pitch (KK 254 series), ×3. CHANGED 2026-08-16 from the
+   originally planned 3.5 mm pluggable terminal blocks during shield
+   schematic capture — deliberate UX call, see "Shield schematic —
+   as-built" below. Older docs/scripts saying "terminal blocks" are now
+   the stale ones (the reverse of the previous note here). The Hackster
+   story still says pluggable terminal blocks — that page is stale and
+   needs a manual update; do not fix it from this repo.
 2. VTARGET: four fixed presets 1.8/2.5/3.3/5.0 V, browser-selected. Not
    continuously adjustable. Gated by a PHYSICAL write-enable switch —
    firmware alone must never be able to drive voltage onto a target.
@@ -71,6 +77,84 @@ Board facts (measured from Arduino's Gerber release, ABX00162):
    tables + value cycling. NO conditional scripting, no logic analyzer,
    no scope, no battery, no display. The v1 test for any new feature:
    "does v1 need it to prove 'be the missing device'?" If no → v2 list.
+
+## Shield schematic — as-built (2026-08-16)
+
+Captured in Fusion Electronics. Where this section conflicts with the
+frozen decisions above or with anything in `hardware/shield/BOM.md`,
+`schematic-build-guide.md`, or `fusion-workflow-guide.md`, THIS section
+is correct — those other docs predate capture and are known stale in
+places (part numbers, connector type); not yet swept for consistency.
+
+**Part substitutions** (library availability forced these; electrically
+equivalent or better than originally specified):
+
+- CAN transceiver: TCAN1044ADRQ1 → **TCAN1044AVDRQ1** (V-variant). The
+  plain TCAN1044A has NO VIO pin (confirmed via TI E2E forum); the V
+  variant does, enabling onboard 3.3 V/5 V level translation with no
+  external translator needed for CAN.
+- UART translator: SN74AXC2T45DCUR (VSSOP-8) → **SN74AXC2T45DCTR**
+  (SSOP-8). Same die, larger package, no functional change.
+- CAN termination switch: TS5A23157DBVR (SOT-23-6) → **TS5A23157DGSR**
+  (VSSOP-10). Same die, larger package, only channel 1 used.
+- VTARGET preset mux: **CD74HC4051PWR** (TSSOP-16), TI's version of the
+  originally specified 74HC4051 family. Only 4 of 8 channels used
+  (A0–A3); S2 tied to GND permanently since binary 00–11 covers all
+  four presets with 2 select lines.
+- Target connectors: changed from pluggable terminal blocks to
+  **Molex 22122041** right-angle male 1×4 headers, 2.54 mm pitch
+  (KK 254 series) — see frozen decision 1, above.
+
+**VTARGET preset select codes** (firmware-critical — S1,S0 GPIO state
+to the CD74HC4051 determines which voltage divider is selected):
+
+| S1 | S0 | U5 pin | VTARGET | Divider |
+|---|---|---|---|---|
+| 0 | 0 | A0 | 1.8 V | R15=523k / R16=200k |
+| 0 | 1 | A1 | 2.5 V | R13=806k / R14=200k |
+| 1 | 0 | A2 | 3.3 V | R2=1.13M / R12=200k |
+| 1 | 1 | A3 | 5.0 V | R17=1.8M / R18=200k |
+
+Regulator: TPS63020DSJR, VFB = 500 mV nominal (495–505 mV per TI
+datasheet), R_low fixed at 200k for all four dividers,
+R_high = R_low × (VTARGET/VFB − 1).
+
+S0 driven by ARD_D6, S1 driven by ARD_D7 (via the UNO Q header).
+
+**Safety-critical wiring — VTARGET write-enable:** switch S2 (SPDT,
+CL-SB-12B-01T) wires to the **NO** (Normally Open) contact, NOT NC
+(Normally Closed). This is deliberate: NO means VTARGET is DISABLED by
+default (fail-safe) and requires the operator to physically flip the
+switch to enable it. Wiring to NC would invert this — enabled by
+default, requiring deliberate action to disable — which defeats the
+purpose of a physical safety interlock. **If this schematic is ever
+touched again, verify S2 still connects to NO, not NC, before trusting
+the safety behavior.**
+
+Full path: 3V3 → S2.COM, S2.NO → VTARGET_EN, R10 (100k) pulldown from
+VTARGET_EN to GND, VTARGET_EN → U4 (TPS63020) EN pin.
+
+**Net naming convention used in the schematic:**
+
+- Raw Arduino header pins: `ARD_` prefix (`ARD_D0`, `ARD_D21`,
+  `ARD_A0`, etc.)
+- Power rails: plain, no prefix — 5V is the "+5V" power symbol, 3V3 is
+  the "+3.3V" power symbol, GND is the "GND" power symbol
+- VTARGET: plain NET LABEL, not a power symbol — it's a generated
+  rail, not an external supply. (A mislabeled VCC-power-symbol version
+  of this caused 17 ERC errors during capture; if VTARGET ever shows
+  "OUTPUT and SUPPLY pins mixed" ERC errors again, check for a power
+  symbol masquerading as VTARGET rather than a plain label.)
+- Target-side protected signals: `_TGT` suffix (`I2C_SDA_TGT`,
+  `UART_TX_TGT`, etc.)
+
+**Known accepted ERC false positive:** "More than one OUTPUT pin on
+net VTARGET" (2 instances) — this is U4's VOUT and VOUT_2, two
+legitimate output pins on the same physical net per the TPS63020's own
+datasheet application circuit. Not a bug. If this schematic is
+regenerated and this error reappears alongside OTHER new VTARGET
+errors, investigate — but these two specific instances are expected
+and approved.
 
 ## Current phase
 

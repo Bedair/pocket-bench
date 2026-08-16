@@ -50,7 +50,9 @@ docs/                Concept, build plan, validation findings
 - Custom shield: PCA9306 (I²C), SN74AXC2T45 (UART/SPI), TCAN1044A
   (CAN FD + switchable termination), TVS protection, preset VTARGET rail
   (1.8/2.5/3.3/5 V) behind a physical write-enable switch
-- Three 4-way pluggable terminal blocks (I²C / UART / CAN FD), right edge
+- Three 4-way right-angle pin headers (Molex 22122041, KK 254) for
+  I²C / UART / CAN FD, right edge — changed from pluggable terminal
+  blocks during schematic capture (2026-08-16), see CLAUDE.md
 - USB-C (power + development), left edge
 - Snap-fit two-part enclosure, ~82 × 66 × 34 mm, designed in Autodesk
   Fusion for production at volume
