@@ -1,0 +1,10 @@
+Item,Designator,Qty,Manufacturer,Mfg Part #,Value / Description,KiCad footprint,Type,DNP,Notes
+1,U1,1,NXP,"TJA1051T/3,118",CAN FD transceiver,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SMD,,LCSC C58988
+2,"CR1,CR2,CR3",3,STMicroelectronics,USBLC6-2SC6,ESD protection array,Package_TO_SOT_SMD:SOT-23-6,SMD,,
+3,"S1,S2",2,C&K,PCM12SMTR,SPDT slide switch,Button_Switch_SMD:SW_SPDT_PCM12,SMD,,"LCSC C221841; S1 = target power, S2 = CAN termination"
+4,"C1,C2",2,Murata,GRM155R71C104KA88D,0.1uF 16V X7R,Capacitor_SMD:C_0402_1005Metric,SMD,,equivalent OK
+5,R1,1,Yageo,RC0402FR-07120RL,120R 1%,Resistor_SMD:R_0402_1005Metric,SMD,,CAN termination; equivalent OK
+6,"R2,R3,R6,R7",4,Yageo,RC0402FR-0722RL,22R 1%,Resistor_SMD:R_0402_1005Metric,SMD,,I2C/UART series; equivalent OK; LCSC C114765
+7,"R8,R9,R10,R11,R12,R13,R14,R15,R16,R17",10,Yageo,RC0402FR-07330RL,330R 1%,Resistor_SMD:R_0402_1005Metric,SMD,,"R8 = power LED, R9-R17 = RGB channels; equivalent OK"
+8,D1,1,Wurth Elektronik,150060RS75000,Red LED (power),LED_SMD:LED_0603_1608Metric,SMD,,equivalent OK (red)
+9,"D2,D3,D4",3,Wurth Elektronik,150141M173100,"RGB LED common anode, PLCC4 3528",LED_SMD:LED_RGB_Wuerth-PLCC4_3.2x2.8mm_150141M173100,SMD,,JLC/LCSC C5342281; pad 1 = anode; colour-to-pad order unverified
