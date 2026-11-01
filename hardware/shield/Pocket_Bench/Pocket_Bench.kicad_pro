@@ -596,7 +596,7 @@
       "netlist": "",
       "plot": "Out/",
       "specctra_dsn": "../Pocket_Bench.dsn",
-      "step": "",
+      "step": "Out/Pocket_Bench.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""
