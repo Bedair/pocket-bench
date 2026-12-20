@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Bench</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="cover">
+    <div class="brand">
+      <span class="wordmark">Pocket Bench</span>
+      <span class="conn" id="conn" data-state="off">Connecting…</span>
+    </div>
+    <nav class="leds" aria-label="Buses">
+      <button class="led-tab" data-tab="i2c" aria-selected="true"><span class="led" id="led-i2c"></span><span>I²C</span></button>
+      <button class="led-tab" data-tab="uart" aria-selected="false"><span class="led" id="led-uart"></span><span>UART</span></button>
+      <button class="led-tab" data-tab="can" aria-selected="false"><span class="led" id="led-can"></span><span>CAN</span></button>
+      <button class="led-tab test" data-tab="test" aria-selected="false"><span class="led test-led" id="led-test"></span><span>Self-test</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ======================= I2C ======================= -->
+    <section class="panel" id="tab-i2c">
+      <div class="bar">
+        <label>Clock
+          <select id="i2c-hz">
+            <option value="100000">100 kHz</option>
+            <option value="400000">400 kHz</option>
+            <option value="1000000">1 MHz</option>
+          </select>
+        </label>
+        <button class="primary" id="i2c-scan">Scan bus</button>
+        <button id="i2c-health">Check bus</button>
+        <button id="i2c-recover">Recover bus</button>
+        <span class="note" id="i2c-scan-note">Target must provide pull-ups. J1: VTARGET, GND, SDA, SCL.</span>
+      </div>
+      <p class="banner" id="i2c-health-res" hidden></p>
+      <div class="addrmap" id="i2c-map" aria-label="I2C address map"></div>
+
+      <h2>Register explorer</h2>
+      <div class="form">
+        <label>Device<input id="re-addr" value="0x42" class="short" spellcheck="false"></label>
+        <label>From<input id="re-from" value="00" class="tiny" spellcheck="false"></label>
+        <label>To<input id="re-to" value="FF" class="tiny" spellcheck="false"></label>
+        <label>Read mode
+          <select id="re-mode">
+            <option value="burst">Auto-increment (one burst)</option>
+            <option value="single">One register at a time</option>
+          </select>
+        </label>
+        <button class="primary" id="re-read">Read</button>
+        <label class="check"><input type="checkbox" id="re-auto"> Refresh every <input id="re-period" type="number" min="100" value="500" class="tiny"> ms</label>
+        <button id="re-base">Set baseline</button>
+        <button id="re-clear">Clear marks</button>
+      </div>
+      <p class="note" id="re-note">Read a device's registers, then change something on the target and watch which ones move. <span class="key k-chg">changed since last read</span> <span class="key k-diff">differs from baseline</span></p>
+      <div class="regwrap"><table class="regs" id="re-grid" aria-label="Register map"></table></div>
+      <div class="redetail" id="re-detail" hidden>
+        <span id="re-detail-text"></span>
+        <label class="inline">New value<input id="re-new" class="tiny" spellcheck="false"></label>
+        <button id="re-write">Write</button>
+      </div>
+
+      <h2>Transaction</h2>
+      <div class="form">
+        <label>Address<input id="i2c-addr" value="0x42" spellcheck="false" class="short"></label>
+        <label class="wide">Write bytes (hex)<input id="i2c-wr" placeholder="e.g. 0F (register) or 10 A5 5A" spellcheck="false"></label>
+        <label>Wait (ms)<input id="i2c-wait" type="number" min="0" max="2000" value="0" class="tiny" title="0 = register read with repeated start. More than 0 = write, STOP, wait, then read (sensors that need time to measure)"></label>
+        <label>Read bytes<input id="i2c-rd" type="number" min="0" max="64" value="1" class="tiny"></label>
+        <label class="check"><input type="checkbox" id="i2c-repeat"> Repeat every <input id="i2c-period" type="number" min="50" value="500" class="tiny"> ms</label>
+        <button class="primary" id="i2c-run">Run</button>
+      </div>
+      <ol class="history" id="i2c-hist"></ol>
+    </section>
+
+    <!-- ======================= UART ======================= -->
+    <section class="panel" id="tab-uart" hidden>
+      <div class="bar">
+        <label>Baud<input id="uart-baud" list="bauds" value="115200" class="short" inputmode="numeric"></label>
+        <datalist id="bauds">
+          <option value="9600"><option value="19200"><option value="38400"><option value="57600"><option value="74880">
+          <option value="115200"><option value="230400"><option value="460800"><option value="921600"><option value="1000000">
+        </datalist>
+        <label>Frame
+          <select id="uart-fmt"><option>8N1</option><option>8E1</option><option>8O1</option><option>8N2</option><option>7E1</option></select>
+        </label>
+        <button id="uart-apply">Apply</button>
+        <button id="uart-auto">Detect baud</button>
+        <label class="check"><input type="checkbox" id="uart-hexview"> Hex view</label>
+        <label class="check"><input type="checkbox" id="uart-ts"> Timestamps</label>
+        <span class="spacer"></span>
+        <button id="uart-clear">Clear</button>
+        <a class="button" href="/api/uart_log.txt" download>Download log</a>
+      </div>
+      <p class="note" id="uart-auto-res" hidden></p>
+      <div class="bar triggers">
+        <label class="wide">Highlight<input id="uart-hl" placeholder="error, panic, assert" spellcheck="false"></label>
+        <label class="wide">Show only lines with<input id="uart-only" placeholder="(all lines)" spellcheck="false"></label>
+        <label class="wide">Restart timing on<input id="uart-restart" placeholder="e.g. ESP-ROM or Booting" spellcheck="false"></label>
+        <span class="stats" id="uart-trig"></span>
+      </div>
+      <div class="term" id="uart-term" aria-live="polite"></div>
+      <div class="sendline">
+        <input id="uart-input" placeholder="Type and press Enter" spellcheck="false" autocomplete="off">
+        <select id="uart-eol" aria-label="Line ending">
+          <option value="lf">LF</option><option value="crlf">CR LF</option><option value="cr">CR</option><option value="none">No line end</option>
+        </select>
+        <label class="check"><input type="checkbox" id="uart-sendhex"> Send as hex</label>
+        <button class="primary" id="uart-send">Send</button>
+      </div>
+      <p class="stats" id="uart-stats"></p>
+    </section>
+
+    <!-- ======================= CAN ======================= -->
+    <section class="panel" id="tab-can" hidden>
+      <div class="health" id="can-health">
+        <div class="gauge"><span>State</span><b id="can-state">–</b></div>
+        <div class="gauge"><span>Bus load</span><b id="can-load">–</b><i class="meter"><i id="can-load-m"></i></i></div>
+        <div class="gauge"><span>TX errors</span><b id="can-tec">–</b><i class="meter"><i id="can-tec-m"></i></i></div>
+        <div class="gauge"><span>RX errors</span><b id="can-rec">–</b><i class="meter"><i id="can-rec-m"></i></i></div>
+        <div class="gauge"><span>Error events / s</span><b id="can-errs">–</b></div>
+        <div class="gauge"><span>Frames rx / tx</span><b id="can-rxtx">–</b></div>
+        <div class="gauge"><span>Dropped</span><b id="can-drop">–</b></div>
+        <p class="hint" id="can-hint" hidden></p>
+      </div>
+
+      <details class="config" open>
+        <summary>Bus settings</summary>
+        <div class="form">
+          <label>Bitrate
+            <select id="can-br">
+              <option value="1000000">1 Mbit/s</option><option value="800000">800 kbit/s</option>
+              <option value="500000" selected>500 kbit/s</option><option value="250000">250 kbit/s</option>
+              <option value="125000">125 kbit/s</option><option value="100000">100 kbit/s</option>
+              <option value="50000">50 kbit/s</option><option value="20000">20 kbit/s</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="can-fd"> CAN FD</label>
+          <label>Data bitrate
+            <select id="can-dbr" disabled>
+              <option value="1000000">1 Mbit/s</option><option value="2000000" selected>2 Mbit/s</option>
+              <option value="4000000">4 Mbit/s</option><option value="5000000">5 Mbit/s</option><option value="8000000">8 Mbit/s</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="can-listen"> Listen only (never ACK or transmit)</label>
+          <label class="check" title="Frames are looped back inside the CAN controller: test the tool without a second node. Nothing is sent on J3."><input type="checkbox" id="can-loop"> Internal loopback (no bus needed)</label>
+          <label>Filter ID<input id="can-fid" placeholder="any" spellcheck="false" class="short"></label>
+          <label>Mask<input id="can-fmask" placeholder="0 = all" spellcheck="false" class="short"></label>
+          <label class="check"><input type="checkbox" id="can-fext"> 29-bit filter</label>
+          <button class="primary" id="can-apply">Apply</button>
+          <button id="can-auto">Detect bitrate</button>
+        </div>
+        <p class="note" id="can-auto-res"></p>
+      </details>
+
+      <div class="bar">
+        <div class="seg" role="tablist" aria-label="CAN view">
+          <button role="tab" data-view="trace" aria-selected="true">Trace</button>
+          <button role="tab" data-view="ids" aria-selected="false">Per ID</button>
+          <button role="tab" data-view="signals" aria-selected="false">Signals</button>
+        </div>
+        <label class="check"><input type="checkbox" id="can-pause"> Pause view</label>
+        <input id="can-search" placeholder="Show IDs, e.g. 1A0 or 7E8" spellcheck="false" aria-label="Filter IDs">
+        <span class="spacer"></span>
+        <span class="stats" id="can-count"></span>
+        <button id="can-clear">Clear</button>
+        <a class="button" href="/api/can_log.csv" download>Download CSV</a>
+      </div>
+
+      <div class="view" data-view="trace">
+        <div class="trace-wrap" id="trace-wrap">
+          <table class="trace">
+            <thead><tr><th>Time (s)</th><th>ID</th><th>Type</th><th>Len</th><th>Data</th></tr></thead>
+            <tbody id="can-rows"></tbody>
+          </table>
+          <p class="empty" id="can-empty">No frames yet. Connect J3 (CAN_H, CAN_L, GND), pick the bus bitrate or press Detect bitrate.</p>
+        </div>
+      </div>
+
+      <div class="view" data-view="ids" hidden>
+        <div class="trace-wrap">
+          <table class="trace ids">
+            <thead><tr><th>ID</th><th>Type</th><th>Len</th><th>Data</th><th class="num">Count</th><th class="num">Period (ms)</th><th class="num">Min–max (ms)</th><th class="num">Rate (Hz)</th></tr></thead>
+            <tbody id="ids-rows"></tbody>
+          </table>
+          <p class="empty" id="ids-empty">Cycle time, jitter and changing bytes appear here once frames arrive.</p>
+        </div>
+        <p class="note"><span class="key k-hot">byte changed in the last second</span> <span class="key k-warm">byte has changed since you cleared</span> Counters, checksums and signals stand out; constant bytes stay plain.</p>
+      </div>
+
+      <div class="view" data-view="signals" hidden>
+        <div class="bar">
+          <label class="button file">Load DBC<input type="file" id="dbc-file" accept=".dbc,text/plain" hidden></label>
+          <span class="stats" id="dbc-name">No DBC loaded.</span>
+          <button id="dbc-clear" hidden>Remove DBC</button>
+          <span class="spacer"></span>
+          <a class="button" href="/api/signals.csv" download>Download signals CSV</a>
+        </div>
+        <div class="charts" id="sig-charts"></div>
+        <div class="trace-wrap">
+          <table class="trace sigs">
+            <thead><tr><th>Plot</th><th>Signal</th><th>Message</th><th class="num">Value</th><th>Unit</th></tr></thead>
+            <tbody id="sig-rows"></tbody>
+          </table>
+          <p class="empty" id="sig-empty">Load the project's DBC file to see named, scaled signals instead of raw bytes. Tick up to four signals to plot them.</p>
+        </div>
+      </div>
+
+      <h2>Send frame</h2>
+      <div class="form">
+        <label>ID<input id="tx-id" value="0x123" class="short" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="tx-ext"> 29-bit</label>
+        <label class="check"><input type="checkbox" id="tx-fd"> FD</label>
+        <label class="check"><input type="checkbox" id="tx-brs" checked> Bit-rate switch</label>
+        <label class="check"><input type="checkbox" id="tx-rtr"> Remote</label>
+        <label class="wide">Data (hex)<input id="tx-data" value="11 22 33 44" spellcheck="false"></label>
+        <button class="primary" id="tx-send">Send</button>
+      </div>
+      <p class="note" id="tx-note">For frames that must repeat on time, use Periodic frames below: they are timed on the MCU.</p>
+
+      <h2>Periodic frames</h2>
+      <p class="lead">Keep an ECU on the bench happy: frames sent on time by the MCU, with an alive counter and checksum filled in on every send.</p>
+      <div class="form">
+        <label>Name<input id="sc-name" placeholder="e.g. Body_10ms" class="short" spellcheck="false"></label>
+        <label>ID<input id="sc-id" value="0x300" class="short" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="sc-ext"> 29-bit</label>
+        <label class="check"><input type="checkbox" id="sc-fd"> FD</label>
+        <label class="wide">Data (hex)<input id="sc-data" value="00 00 00 00 00 00 00 00" spellcheck="false"></label>
+        <label>Period (ms)<input id="sc-period" type="number" min="1" max="60000" value="20" class="tiny"></label>
+        <label>Alive counter
+          <select id="sc-cnt">
+            <option value="off">None</option><option value="low" selected>Low nibble</option>
+            <option value="high">High nibble</option><option value="byte">Whole byte</option>
+          </select>
+        </label>
+        <label>in byte<input id="sc-cntb" type="number" min="0" max="63" value="0" class="tiny"></label>
+        <label>Checksum
+          <select id="sc-crc">
+            <option value="none">None</option><option value="j1850" selected>CRC-8 SAE J1850</option>
+            <option value="xor">XOR of bytes</option><option value="sum">Sum of bytes</option>
+          </select>
+        </label>
+        <label>in byte<input id="sc-crcb" type="number" min="0" max="63" value="7" class="tiny"></label>
+        <button class="primary" id="sc-add">Add</button>
+        <button id="sc-cancel" hidden>Cancel edit</button>
+      </div>
+      <div class="trace-wrap sched-wrap">
+        <table class="trace sched">
+          <thead><tr><th>Name</th><th>ID</th><th class="num">Period</th><th>Counter</th><th>Checksum</th><th class="num">Sent</th><th class="num">Skipped</th><th>State</th><th></th></tr></thead>
+          <tbody id="sc-rows"></tbody>
+        </table>
+        <p class="empty" id="sc-empty">No periodic frames yet. Up to eight can run at once.</p>
+      </div>
+      <p class="bar"><button id="sc-stopall">Stop all</button></p>
+    </section>
+
+    <!-- ======================= SELF-TEST ======================= -->
+    <section class="panel" id="tab-test" hidden>
+      <p class="lead">Checks the shield the same way it was brought up. Each test says what it needs.</p>
+      <ul class="tests">
+        <li data-bus="uart"><div><b>UART loopback</b><span>Fit a jumper from J2 pin 3 (TX) to J2 pin 4 (RX).</span></div><output></output></li>
+        <li data-bus="i2c"><div><b>I²C bus</b><span>Connect any I²C target with pull-ups to J1.</span></div><output></output></li>
+        <li data-bus="can"><div><b>CAN controller, CAN FD and transceiver</b><span>Nothing on J3. Termination switch S2 ON.</span></div><output></output></li>
+      </ul>
+      <div class="bar">
+        <button class="primary" id="test-all">Run all tests</button>
+        <button data-test="uart">UART only</button>
+        <button data-test="i2c">I²C only</button>
+        <button data-test="can">CAN only</button>
+      </div>
+      <p class="stats" id="fw-info"></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="libs/socket.io.min.js"></script>
+  <script src="libs/arduino.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
