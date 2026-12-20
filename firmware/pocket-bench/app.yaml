@@ -1,0 +1,6 @@
+name: Pocket Bench
+icon: 🧰
+description: Handheld I2C / UART / CAN FD bring-up tool. Scan, poke, sniff and self-test from a browser.
+
+bricks:
+  - arduino:web_ui
